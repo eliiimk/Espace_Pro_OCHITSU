@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { View, ScrollView, Platform, TouchableOpacity, TextInput } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, ScrollView, Platform, TouchableOpacity, TextInput, Modal, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
 import { WebContainer } from '@/components/ui/web-container';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -10,15 +10,48 @@ export default function ProPatientsScreen() {
   const insets = useSafeAreaInsets();
   const isWeb = Platform.OS === 'web';
 
+  const params = useLocalSearchParams<{ add?: string }>();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'active' | 'pending'>('all');
+  
+  // Modal states
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newAge, setNewAge] = useState('');
 
-  const patients = [
+  // Auto-open modal if directed from dashboard
+  useEffect(() => {
+    if (params.add === 'true') {
+      setIsModalVisible(true);
+    }
+  }, [params.add]);
+
+  const [patients, setPatients] = useState([
     { id: 1, name: 'Alice Dubois', age: 28, lastVisit: 'Aujourd\'hui', status: 'active', mood: 4, moodLabel: 'Bien' },
     { id: 2, name: 'Jean Martin', age: 34, lastVisit: 'Il y a 3 jours', status: 'active', mood: 2, moodLabel: 'Bof' },
     { id: 3, name: 'Sophie Bernard', age: 42, lastVisit: 'Il y a 1 semaine', status: 'pending', mood: null, moodLabel: 'Non renseigné' },
     { id: 4, name: 'Marc Lemaire', age: 55, lastVisit: 'Il y a 2 semaines', status: 'active', mood: 5, moodLabel: 'Super' },
-  ];
+  ]);
+
+  const handleAddPatient = () => {
+    if (!newName.trim() || !newAge.trim()) return;
+    
+    const newPatient = {
+      id: Date.now(), // Unique ID based on timestamp
+      name: newName,
+      age: parseInt(newAge) || 30,
+      lastVisit: 'À l\'instant',
+      status: 'pending',
+      mood: null,
+      moodLabel: 'Non renseigné'
+    };
+
+    setPatients([newPatient, ...patients]);
+    setIsModalVisible(false);
+    setNewName('');
+    setNewAge('');
+  };
 
   const filteredPatients = patients.filter(p => {
     const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
@@ -46,7 +79,10 @@ export default function ProPatientsScreen() {
           <View className="px-6">
             <View className="flex-row items-center justify-between mb-6">
               <ThemedText className="text-3xl font-bold">Mes Patients</ThemedText>
-              <TouchableOpacity className="bg-[#9896D4] px-4 py-2 rounded-full flex-row items-center shadow-sm">
+              <TouchableOpacity 
+                onPress={() => setIsModalVisible(true)}
+                className="bg-[#9896D4] px-4 py-2 rounded-full flex-row items-center shadow-sm"
+              >
                 <IconSymbol name="plus" size={16} color="#FFF" />
                 <ThemedText className="text-white font-bold text-sm ml-1">Nouveau</ThemedText>
               </TouchableOpacity>
@@ -133,6 +169,65 @@ export default function ProPatientsScreen() {
           </View>
         </WebContainer>
       </ScrollView>
+
+      {/* Modal d'ajout de patient */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={isModalVisible}
+        onRequestClose={() => setIsModalVisible(false)}
+      >
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          className="flex-1 justify-end bg-black/40"
+        >
+          <View className="bg-white rounded-t-3xl p-6 shadow-lg border-t border-gray-100 max-w-3xl mx-auto w-full">
+            <View className="flex-row justify-between items-center mb-6">
+              <ThemedText className="text-2xl font-bold text-gray-800">Ajouter un patient</ThemedText>
+              <TouchableOpacity onPress={() => setIsModalVisible(false)} className="bg-gray-100 p-2 rounded-full">
+                <IconSymbol name="plus" size={20} color="#64748B" style={{ transform: [{ rotate: '45deg' }] }} />
+              </TouchableOpacity>
+            </View>
+
+            <View className="mb-4">
+              <ThemedText className="text-gray-600 font-bold mb-2">Prénom et Nom</ThemedText>
+              <TextInput
+                className="bg-[#F2F1FA] px-4 py-3 rounded-xl text-base border border-purple-50"
+                placeholder="Ex: Jean Dupont"
+                value={newName}
+                onChangeText={setNewName}
+              />
+            </View>
+
+            <View className="mb-6">
+              <ThemedText className="text-gray-600 font-bold mb-2">Âge</ThemedText>
+              <TextInput
+                className="bg-[#F2F1FA] px-4 py-3 rounded-xl text-base border border-purple-50"
+                placeholder="Ex: 30"
+                keyboardType="numeric"
+                value={newAge}
+                onChangeText={setNewAge}
+              />
+            </View>
+
+            <View className="flex-row gap-3">
+              <TouchableOpacity 
+                className="flex-1 py-4 bg-gray-100 rounded-xl items-center"
+                onPress={() => setIsModalVisible(false)}
+              >
+                <ThemedText className="font-bold text-gray-600">Annuler</ThemedText>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                className={`flex-1 py-4 rounded-xl items-center ${newName.trim() ? 'bg-[#9896D4]' : 'bg-gray-300'}`}
+                onPress={handleAddPatient}
+                disabled={!newName.trim()}
+              >
+                <ThemedText className="font-bold text-white">Ajouter</ThemedText>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </View>
   );
 }

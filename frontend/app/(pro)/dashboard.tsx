@@ -44,11 +44,17 @@ export default function ProDashboardScreen() {
 
             {/* Actions Rapides */}
             <View className="flex-row gap-3 my-6">
-              <TouchableOpacity className="bg-[#9896D4] flex-1 py-3 rounded-2xl items-center flex-row justify-center shadow-sm">
+              <TouchableOpacity 
+                className="bg-[#9896D4] flex-1 py-3 rounded-2xl items-center flex-row justify-center shadow-sm"
+                onPress={() => router.push({ pathname: '/(pro)/patients', params: { add: 'true' } })}
+              >
                 <IconSymbol name="plus" size={16} color="#FFF" />
                 <ThemedText className="text-white font-bold ml-2 text-sm">Nouveau Patient</ThemedText>
               </TouchableOpacity>
-              <TouchableOpacity className="bg-white flex-1 py-3 rounded-2xl items-center flex-row justify-center border border-gray-100 shadow-sm">
+              <TouchableOpacity 
+                className="bg-white flex-1 py-3 rounded-2xl items-center flex-row justify-center border border-gray-100 shadow-sm"
+                onPress={() => router.push({ pathname: '/(pro)/calendar', params: { add: 'true' } })}
+              >
                 <IconSymbol name="calendar" size={16} color="#9896D4" />
                 <ThemedText className="text-gray-800 font-bold ml-2 text-sm">Ajouter un RDV</ThemedText>
               </TouchableOpacity>
