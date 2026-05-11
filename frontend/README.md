@@ -1,75 +1,36 @@
-# Ydays Psy - Frontend
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-Application React Native (Expo) avec support **mobile** et **web** (barre d’onglets en bas sur mobile, barre latérale à gauche sur web).
+## Getting Started
 
-## Prérequis
-
-- Node.js 20 LTS recommandé
-- npm 10+
-- Expo Go sur mobile (optionnel)
-
-## Installation
+First, run the development server:
 
 ```bash
-npm install
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-Copier la configuration (optionnel si vous utilisez Supabase) :
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-```bash
-copy .env.example .env
-```
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-Renseigner `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_ANON_KEY` depuis le tableau de bord Supabase.  
-Sans ces variables, l’app fonctionne en **mode local** (données AsyncStorage sur l’appareil).
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-Dans Supabase : **Authentication → Providers → Anonymous** doit être activé pour le mode invité cloud ; sinon utilisez uniquement le mode local ou email/mot de passe.
+## Learn More
 
-Le schéma SQL de référence est dans `../supabase/migrations/001_initial.sql` (à exécuter dans l’éditeur SQL Supabase).
+To learn more about Next.js, take a look at the following resources:
 
-## Lancement
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-### Développement
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-```bash
-npm run start
-```
+## Deploy on Vercel
 
-### Web
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-```bash
-npm run web
-```
-
-### Android / iOS
-
-```bash
-npm run android
-npm run ios
-```
-
-## Parcours démo (soutenance)
-
-1. Écran **Bienvenue** → connexion, inscription, **mode anonyme**, ou flux « Commencer ».
-2. **Accueil** : citation, semaine + humeurs, raccourcis Journal / Quizz / compagnon / activités.
-3. **Agenda** : humeur du jour (1–5), rappels rapides, liste des rappels (notifications locales sur mobile).
-4. **Journal** : création / édition d’entrées (stockage local ou Supabase).
-5. **Quizz** : questionnaire PHQ-9 simplifié avec retour indicatif.
-6. **Activités** : respiration / méditation / conseils avec minuteur.
-7. **Appel** : lignes d’écoute (3114, TCA, etc.).
-8. **Réglages** : **jour / nuit / automatique**, confidentialité, déconnexion.
-
-## Structure utile
-
-- `app/` : routes Expo Router
-- `app/(tabs)/` : onglets principaux
-- `lib/repositories.ts` : accès données (Supabase ou magasin local)
-- `lib/supabase.ts` : client Supabase
-- `contexts/` : auth, préférences de thème
-- `supabase/migrations/` : SQL à appliquer côté projet Supabase
-
-## Notes techniques
-
-- Style : **NativeWind** (Tailwind).
-- Thème : **React Navigation** + préférences persistées (`ThemePreferenceProvider`).
-- Notifications : **expo-notifications** (rappels ; sur web, liste dans l’agenda uniquement).
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
